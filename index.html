@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑞小峰 - 清远市第二中学智能咨询平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // 咨询问题数据集
+        const qaData = [
+            { id: 1, category: "办学基础", question: "学校办学性质是什么？", answer: "清远市第二中学是2013年成立的市属公办高级中学，校址位于原清远市第一中学校园，达到国家级示范性普通高中办学标准。" },
+            { id: 2, category: "办学基础", question: "学校校训及办学理念是什么？", answer: "校训为“用心创造未来”，办学理念是“全面发展、特色推动”。" },
+            { id: 3, category: "联系信息", question: "学校地址及邮政编码？", answer: "地址：清远市清城区松岗路6号；邮政编码：511599。" },
+            { id: 4, category: "联系信息", question: "联系电话是什么？", answer: "招生咨询电话：0763-3152211，也可咨询清远市教育局（0763-3361295）。" },
+            { id: 5, category: "办学基础", question: "现任校长是谁？", answer: "现任校长为孔剑锋。" },
+            { id: 6, category: "招生政策", question: "招生范围包括哪些区域？", answer: "普通班主要面向清城区招生，广州二中实验班面向清远全市（含清新区、佛冈县、阳山县等7个县市区）招生。" },
+            { id: 7, category: "招生政策", question: "2026年中考录取分数线参考？", answer: "以当年清远市教育局公布为准，2015年参考分数线：清新区678分、佛冈县681分、阳山县608.3分、连山县643.5分、连南县678.3分、英德市600.3分、连州市640.3分。" },
+            { id: 8, category: "特色班级", question: "广州二中实验班是什么性质？", answer: "是学校特色培养项目，通过中考选拔录取，全面借鉴广州二中教育教学经验，与广州二中开展紧密合作，共享优质资源。" },
+            { id: 9, category: "师资力量", question: "实验班的师资如何配置？", answer: "实验班由原市一中及市直属学校优秀教师任教，聘请广州市第二中学骨干教师专题授课、辅导，并由广州二中教师跟踪高考备考。" },
+            { id: 10, category: "师资力量", question: "学校师资力量整体情况？", answer: "全校教职工296人，师生比例1:12；其中中学高级教师86人，特级教师2人，广东省名教师3人，12人次参加省级以上骨干教师培训，20人次获评全国、省、市优秀教师。" },
+            { id: 11, category: "师资力量", question: "是否有名师工作室？", answer: "设有1个省级、2个市级名师工作室主持人，2位市教学专业委员会会长，拥有国家人民教师奖章获得者、广东省教育专家各1名。" },
+            { id: 12, category: "校园环境", question: "校园历史文化底蕴如何？", answer: "校址为明弘治十七年（1504年）建立的瑞峰书院所在地，文化底蕴深厚，校园环境优美。" },
+            { id: 13, category: "校园设施", question: "校园设施达到什么标准？", answer: "教室、宿舍、饭堂均配备空调，达到国家级示范性普通高中标准设施配置，满足教学和生活需求。" },
+            { id: 14, category: "校园设施", question: "宿舍住宿条件怎么样？", answer: "学生宿舍配备空调，环境整洁，管理规范，保障学生休息质量。" },
+            { id: 15, category: "校园设施", question: "食堂就餐环境及菜品情况？", answer: "食堂卫生达标，菜品丰富多样，价格合理，能满足不同学生的饮食需求。" },
+            { id: 16, category: "校园管理", question: "学校是否有寄宿制？", answer: "提供寄宿服务，学生可根据自身情况选择寄宿或走读，寄宿生实行封闭式管理。" },
+            { id: 17, category: "招生政策", question: "中考志愿如何填报该校？", answer: "在清远市中考志愿填报系统中，按批次填报“清远市第二中学”，实验班和普通班按相应志愿代码填报，具体流程按市教育局要求执行。" },
+            { id: 18, category: "招生政策", question: "录取时是否参考综合素质评价？", answer: "录取以中考成绩为主要依据，同时参考学生综合素质评价结果，具体录取规则按当年清远市招生政策执行。" },
+            { id: 19, category: "招生政策", question: "特长生招生吗？（如体育、艺术）", answer: "学校支持学生全面发展，根据办学特色和需求，可能招收体育、艺术等特长生，具体招生计划及测试要求以当年公告为准。" },
+            { id: 20, category: "招生政策", question: "特长生录取标准是什么？", answer: "需通过相应专业测试，中考成绩达到规定分数线，按专业成绩和文化成绩综合择优录取。" },
+            { id: 21, category: "升学成果", question: "学校的高考成绩如何？", answer: "作为市属重点高中，高考成绩稳步提升，实验班升学表现突出，多名学生考入国内外知名高校，具体成绩可咨询学校招生办。" },
+            { id: 22, category: "升学成果", question: "是否有高考复读班？", answer: "具体是否开设复读班以当年学校公告为准，可拨打咨询电话了解最新信息。" },
+            { id: 23, category: "合作交流", question: "学校与哪些学校有合作关系？", answer: "核心合作院校为广州市第二中学，开展教研、备考、师资培训等全方位合作，共享优质教育资源。" },
+            { id: 24, category: "校园生活", question: "校园活动有哪些？", answer: "开设各类社团活动、文体活动、学科竞赛、社会实践等，丰富学生课余生活，促进全面发展。" },
+            { id: 25, category: "合作交流", question: "是否有国际交流项目？", answer: "目前暂无公开大规模国际交流项目，如需了解最新合作动态，可咨询学校办公室。" },
+            { id: 26, category: "收费标准", question: "学费及收费标准？", answer: "作为公办高中，按清远市公办学校收费标准执行，学费、住宿费等费用合理，具体标准按物价部门核定公布。" },
+            { id: 27, category: "帮扶政策", question: "家庭经济困难学生有哪些帮扶措施？", answer: "可申请国家助学金、校内困难补助，学校也会提供勤工助学岗位，确保学生顺利完成学业。" },
+            { id: 28, category: "新生入学", question: "新生报到时间及流程？", answer: "报到时间一般在中考录取结束后（7-8月），具体时间及流程将通过录取通知书告知，需携带身份证、录取通知书、中考准考证等材料。" },
+            { id: 29, category: "新生入学", question: "入学后是否进行分班考试？", answer: "实验班已通过中考选拔，普通班可能根据中考成绩平行分班，具体是否组织分班考试以学校通知为准。" },
+            { id: 30, category: "课程设置", question: "学校的课程设置如何？", answer: "严格按照国家普通高中课程方案开设课程，同时结合实验班特色和学生发展需求，优化课程体系，注重能力培养。" },
+            { id: 31, category: "课程设置", question: "是否开设校本课程？", answer: "开设多门校本课程，涵盖学科拓展、传统文化、实践技能等领域，满足学生个性化发展需求。" },
+            { id: 32, category: "教学教研", question: "学校的教研水平如何？", answer: "拥有一支教研能力强的教师队伍，承担多项省、市级教研课题，定期开展教研活动，提升教学质量。" },
+            { id: 33, category: "校园管理", question: "学生管理是否严格？", answer: "实行规范化管理，注重学生行为习惯养成和品德教育，纪律要求明确，管理严格有序。" },
+            { id: 34, category: "校园安全", question: "校园安全保障措施有哪些？", answer: "设有安保人员24小时值守巡逻，配备监控系统，建立应急处理机制，保障校园安全。" },
+            { id: 35, category: "交通出行", question: "学校周边交通是否方便？", answer: "位于清城区松岗路，周边公交线路便捷，可直达市区各主要区域，交通出行便利。" },
+            { id: 36, category: "周边配套", question: "学校周边生活配套如何？", answer: "周边有超市、医院、银行、餐饮等生活设施，能满足学生和家长的基本生活需求。" },
+            { id: 37, category: "校园管理", question: "是否允许学生带手机进校园？", answer: "按普通高中学生管理规定，通常不允许学生带智能手机进校园，或仅在规定时间、区域使用，具体管理办法以学校规章制度为准。" },
+            { id: 38, category: "校园管理", question: "学生作息时间如何安排？", answer: "实行规律作息，早上安排早读，白天正常上课，晚上有晚自习（寄宿生），保障充足的学习和休息时间。" },
+            { id: 39, category: "校园设施", question: "学校的图书馆资源如何？", answer: "图书馆藏书丰富，涵盖各类学科书籍、期刊、电子资源等，为学生提供良好的阅读和学习环境。" },
+            { id: 40, category: "校园设施", question: "实验室配备情况？", answer: "按国家级示范性高中标准配备物理、化学、生物、信息技术等实验室，设备先进，满足教学实验和学生探究需求。" },
+            { id: 41, category: "校园设施", question: "体育场地设施有哪些？", answer: "拥有操场、篮球场、足球场、羽毛球馆、乒乓球场等完善的体育设施，满足体育教学和课余锻炼需求。" },
+            { id: 42, category: "艺术教育", question: "学校的艺术教育资源如何？", answer: "配备艺术教室、音乐教室、美术教室等，拥有专业艺术教师，开展艺术课程教学和社团活动。" },
+            { id: 43, category: "学生成果", question: "学生获奖情况如何？", answer: "学生在学科竞赛、体育比赛、艺术展演等各类活动中屡获佳绩，多人次获得省、市级以上奖励。" },
+            { id: 44, category: "校园文化", question: "学校的校风、学风怎么样？", answer: "校风严谨，学风浓厚，注重立德树人，培养学生良好的学习习惯和道德品质，校园文化积极向上。" },
+            { id: 45, category: "招生政策", question: "如何查询学校的学区划分？", answer: "清城区实行“大学区”招生政策，学校普通班主要对应相关学区，可登录清城区人民政府网（http://www.qingcheng.gov.cn）查询学区划分详情。" },
+            { id: 46, category: "招生政策", question: "非清城区户籍学生能否报考？", answer: "非清城区户籍学生可报考广州二中实验班（面向全市招生），普通班主要面向清城区，具体报考条件按当年招生政策执行。" },
+            { id: 47, category: "交通出行", question: "学校是否提供校车服务？", answer: "目前暂无公开校车服务信息，可咨询学校了解是否有定制公交或接送安排。" },
+            { id: 48, category: "家校共育", question: "家长如何参与学校管理？", answer: "设立家长委员会，定期召开家长会，邀请家长参与学校重大事项讨论，形成家校共育机制。" },
+            { id: 49, category: "反馈渠道", question: "学校的投诉反馈渠道是什么？", answer: "可通过学校办公室电话、校长信箱、官方公众号留言等方式反馈意见和建议，学校将及时处理。" },
+            { id: 50, category: "信息获取", question: "如何获取学校最新招生信息？", answer: "可关注清远市教育局官网、学校官方公告，或拨打招生咨询电话0763-3152211，也可前往学校现场咨询。" }
+        ];
+
+        // 分类标签数据
+        const categories = [
+            { id: "all", name: "全部问题" },
+            { id: "办学基础", name: "办学基础" },
+            { id: "联系信息", name: "联系信息" },
+            { id: "招生政策", name: "招生政策" },
+            { id: "特色班级", name: "特色班级" },
+            { id: "师资力量", name: "师资力量" },
+            { id: "校园环境", name: "校园环境" },
+            { id: "校园设施", name: "校园设施" },
+            { id: "校园管理", name: "校园管理" },
+            { id: "升学成果", name: "升学成果" },
+            { id: "合作交流", name: "合作交流" },
+            { id: "校园生活", name: "校园生活" },
+            { id: "收费标准", name: "收费标准" },
+            { id: "帮扶政策", name: "帮扶政策" },
+            { id: "新生入学", name: "新生入学" },
+            { id: "课程设置", name: "课程设置" },
+            { id: "教学教研", name: "教学教研" },
+            { id: "校园安全", name: "校园安全" },
+            { id: "交通出行", name: "交通出行" },
+            { id: "周边配套", name: "周边配套" },
+            { id: "艺术教育", name: "艺术教育" },
+            { id: "学生成果", name: "学生成果" },
+            { id: "校园文化", name: "校园文化" },
+            { id: "家校共育", name: "家校共育" },
+            { id: "反馈渠道", name: "反馈渠道" },
+            { id: "信息获取", name: "信息获取" }
+        ];
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-shadow-lg {
+                text-shadow: 0 4px 8px rgba(0,0,0,0.12);
+            }
+            .bg-gradient-hero {
+                background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+                background-image: radial-gradient(circle at 70% 30%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            }
+            .bg-card {
+                background-color: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(8px);
+            }
+            .bg-card-hover {
+                background-color: rgba(255, 255, 255, 0.98);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .transition-transform {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .line-clamp-2 {
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.4s ease-in-out;
+            }
+            .animate-scale-in {
+                animation: scaleIn 0.3s ease-out;
+            }
+            .animate-slide-up {
+                animation: slideUp 0.4s ease-out;
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(90deg, #1e40af, #3b82f6);
+            }
+            .card-border {
+                border: 1px solid rgba(239, 246, 255, 1);
+            }
+            .back-to-top-btn {
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+            .back-to-top-btn.show {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* 加载动画 */
+        .loader {
+            border-top-color: #3b82f6;
+            animation: spinner 0.8s linear infinite;
+        }
+
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 min-h-screen flex flex-col bg-[url('https://picsum.photos/id/1076/2000/2000')] bg-cover bg-fixed bg-opacity-5">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-md transition-custom">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-graduation-cap text-blue-600 text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold text-blue-800">瑞小峰 <span class="text-sm font-normal text-gray-500">· 清远二中智能咨询</span></h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#about" class="text-gray-600 hover:text-blue-600 transition-custom relative group">
+                    学校简介
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#contact" class="text-gray-600 hover:text-blue-600 transition-custom relative group">
+                    联系我们
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#faq" class="text-gray-600 hover:text-blue-600 transition-custom relative group">
+                    常见问题
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </div>
+            <button class="md:hidden text-gray-600 hover:text-blue-600 transition-custom">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="bg-gradient-hero text-white py-12 md:py-20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://picsum.photos/id/307/1920/1080')] bg-cover mix-blend-overlay opacity-10"></div>
+        <div class="container mx-auto px-4 text-center relative z-10">
+            <h2 class="text-[clamp(1.8rem,4vw,2.8rem)] font-bold mb-4 text-shadow-lg animate-fade-in">
+                清远市第二中学 · 智能咨询平台
+            </h2>
+            <p class="text-[clamp(1rem,2vw,1.2rem)] max-w-2xl mx-auto mb-8 opacity-90 animate-fade-in" style="animation-delay: 0.1s">
+                源于瑞峰书院，传承百年文脉。您的招生疑问，我们为您精准解答
+            </p>
+            <div class="max-w-md mx-auto animate-fade-in" style="animation-delay: 0.2s">
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="search-input"
+                        placeholder="输入关键词查找问题（如：录取分数线、宿舍条件）"
+                        class="w-full px-5 py-4 rounded-full shadow-xl focus:outline-none focus:ring-3 focus:ring-blue-300 text-gray-800 transition-custom hover:shadow-2xl"
+                    >
+                    <button id="search-btn" class="absolute right-3 top-1/2 -translate-y-1/2 bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-full transition-custom hover:scale-105 hover:shadow-lg active:scale-95">
+                        <i class="fa fa-search mr-1"></i> 搜索
+                    </button>
+                </div>
+                <!-- 搜索联想下拉框 -->
+                <div id="suggestion-box" class="absolute left-0 right-0 mt-2 bg-white rounded-lg shadow-2xl max-h-60 overflow-y-auto scrollbar-hide hidden z-10 animate-scale-in">
+                    <ul id="suggestion-list" class="divide-y divide-gray-100">
+                        <!-- 联想结果将动态插入 -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心咨询区域 -->
+    <section id="faq" class="py-12 bg-gray-50/80">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row gap-8">
+                <!-- 左侧分类筛选 -->
+                <div class="md:w-1/4">
+                    <div class="bg-card rounded-2xl shadow-xl p-6 sticky top-24 transition-transform hover:shadow-2xl card-border">
+                        <h3 class="text-lg font-bold mb-4 text-blue-800 flex items-center text-gradient">
+                            <i class="fa fa-tags mr-2"></i> 问题分类
+                        </h3>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <button class="category-btn bg-blue-600 text-white px-3 py-1.5 rounded-full text-sm hover:bg-blue-700 transition-custom hover:scale-105" data-category="all">
+                                全部问题
+                            </button>
+                            <!-- 分类标签将动态插入 -->
+                        </div>
+                        <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                            <h4 class="font-semibold text-blue-800 mb-2 flex items-center">
+                                <i class="fa fa-fire text-orange-500 mr-2"></i>热门搜索
+                            </h4>
+                            <div class="flex flex-wrap gap-2">
+                                <a href="#" class="text-blue-600 hover:text-blue-800 text-sm bg-white px-3 py-1 rounded-full transition-custom hover:bg-blue-50 hover:shadow-sm">录取分数线</a>
+                                <a href="#" class="text-blue-600 hover:text-blue-800 text-sm bg-white px-3 py-1 rounded-full transition-custom hover:bg-blue-50 hover:shadow-sm">实验班</a>
+                                <a href="#" class="text-blue-600 hover:text-blue-800 text-sm bg-white px-3 py-1 rounded-full transition-custom hover:bg-blue-50 hover:shadow-sm">宿舍条件</a>
+                                <a href="#" class="text-blue-600 hover:text-blue-800 text-sm bg-white px-3 py-1 rounded-full transition-custom hover:bg-blue-50 hover:shadow-sm">志愿填报</a>
+                                <a href="#" class="text-blue-600 hover:text-blue-800 text-sm bg-white px-3 py-1 rounded-full transition-custom hover:bg-blue-50 hover:shadow-sm">学费标准</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧问答区域 -->
+                <div class="md:w-3/4">
+                    <!-- 答案展示区域 - 移到问题列表上方，无需滚动 -->
+                    <div id="answer-card" class="bg-card rounded-2xl shadow-xl p-6 mb-6 hidden animate-slide-up card-border">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-blue-800 text-gradient" id="answer-question"></h3>
+                            <span id="answer-category" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium"></span>
+                        </div>
+                        <div class="border-t border-blue-100 pt-4 text-gray-700 leading-relaxed text-lg" id="answer-content">
+                            <!-- 答案将动态插入 -->
+                        </div>
+                        <div class="mt-6 flex justify-end">
+                            <button id="reset-answer" class="text-blue-600 hover:text-blue-800 flex items-center transition-custom hover:scale-105">
+                                <i class="fa fa-refresh mr-1"></i> 重新查询
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-card rounded-2xl shadow-xl p-6 card-border">
+                        <h3 class="text-xl font-bold mb-6 text-blue-800 flex items-center text-gradient">
+                            <i class="fa fa-question-circle mr-2"></i> 咨询结果
+                        </h3>
+                        <!-- 加载动画 -->
+                        <div id="loader" class="hidden flex justify-center py-8">
+                            <div class="loader w-10 h-10 border-4 border-gray-200 rounded-full"></div>
+                        </div>
+                        <!-- 问题列表 -->
+                        <div id="question-list" class="space-y-4">
+                            <!-- 问题项将动态插入 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 学校简介区域 -->
+    <section id="about" class="py-12 bg-white/90">
+        <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto text-center mb-10">
+                <h2 class="text-2xl md:text-3xl font-bold text-blue-800 mb-4 text-gradient">学校简介</h2>
+                <p class="text-gray-600">源于1504年瑞峰书院，传承百年教育文脉</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-blue-50 rounded-2xl p-8 hover:shadow-xl transition-transform hover:-translate-y-1 card-border">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6 text-blue-600">
+                        <i class="fa fa-university text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-blue-800">办学性质</h3>
+                    <p class="text-gray-600 leading-relaxed">市属公办高级中学，达到国家级示范性普通高中办学标准，2013年正式成立。</p>
+                </div>
+                <div class="bg-blue-50 rounded-2xl p-8 hover:shadow-xl transition-transform hover:-translate-y-1 card-border">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6 text-blue-600">
+                        <i class="fa fa-users text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-blue-800">师资力量</h3>
+                    <p class="text-gray-600 leading-relaxed">全校教职工296人，中学高级教师86人，特级教师2人，广东省名教师3人，师资雄厚。</p>
+                </div>
+                <div class="bg-blue-50 rounded-2xl p-8 hover:shadow-xl transition-transform hover:-translate-y-1 card-border">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6 text-blue-600">
+                        <i class="fa fa-graduation-cap text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-blue-800">办学特色</h3>
+                    <p class="text-gray-600 leading-relaxed">与广州二中深度合作，开设实验班，共享优质资源，注重全面发展与特色推动。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们区域 -->
+    <section id="contact" class="py-12 bg-gray-50/80">
+        <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto text-center mb-10">
+                <h2 class="text-2xl md:text-3xl font-bold text-blue-800 mb-4 text-gradient">联系我们</h2>
+                <p class="text-gray-600">如有更多疑问，欢迎通过以下方式咨询</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-card rounded-2xl shadow-lg p-8 flex items-start hover:shadow-xl transition-transform hover:-translate-y-1 card-border">
+                    <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mr-6 text-blue-600 flex-shrink-0">
+                        <i class="fa fa-phone text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-3 text-blue-800">咨询电话</h3>
+                        <p class="text-gray-600 mb-2 text-lg">招生咨询：0763-3152211</p>
+                        <p class="text-gray-600 text-lg">教育局咨询：0763-3361295</p>
+                    </div>
+                </div>
+                <div class="bg-card rounded-2xl shadow-lg p-8 flex items-start hover:shadow-xl transition-transform hover:-translate-y-1 card-border">
+                    <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mr-6 text-blue-600 flex-shrink-0">
+                        <i class="fa fa-map-marker text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-3 text-blue-800">学校地址</h3>
+                        <p class="text-gray-600 mb-2 text-lg">清远市清城区松岗路6号</p>
+                        <p class="text-gray-600 text-lg">邮政编码：511599</p>
+                    </div>
+                </div>
+                <div class="bg-card rounded-2xl shadow-lg p-8 flex items-start hover:shadow-xl transition-transform hover:-translate-y-1 card-border">
+                    <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mr-6 text-blue-600 flex-shrink-0">
+                        <i class="fa fa-globe text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-3 text-blue-800">官方渠道</h3>
+                        <p class="text-gray-600 mb-2 text-lg">清远市教育局官网</p>
+                        <p class="text-gray-600 text-lg">清城区人民政府网：http://www.qingcheng.gov.cn</p>
+                    </div>
+                </div>
+                <div class="bg-card rounded-2xl shadow-lg p-8 flex items-start hover:shadow-xl transition-transform hover:-translate-y-1 card-border">
+                    <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mr-6 text-blue-600 flex-shrink-0">
+                        <i class="fa fa-clock-o text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-3 text-blue-800">咨询时间</h3>
+                        <p class="text-gray-600 mb-2 text-lg">工作日：8:30-12:00，14:30-17:30</p>
+                        <p class="text-gray-600 text-lg">招生季将延长咨询时间</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-blue-900 text-white py-8 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://picsum.photos/id/1048/1920/1080')] bg-cover mix-blend-overlay opacity-10"></div>
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-graduation-cap text-xl"></i>
+                        <span class="text-xl font-bold">瑞小峰</span>
+                    </div>
+                    <p class="text-blue-200 text-sm mt-1">清远市第二中学智能咨询平台</p>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="#" class="text-blue-200 hover:text-white transition-custom hover:scale-125">
+                        <i class="fa fa-weixin text-2xl"></i>
+                    </a>
+                    <a href="#" class="text-blue-200 hover:text-white transition-custom hover:scale-125">
+                        <i class="fa fa-weibo text-2xl"></i>
+                    </a>
+                    <a href="#" class="text-blue-200 hover:text-white transition-custom hover:scale-125">
+                        <i class="fa fa-envelope text-2xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-blue-800 mt-6 pt-6 text-center text-blue-200 text-sm">
+                <p>© 2026 清远市第二中学 版权所有 | 校址：清远市清城区松岗路6号 | 粤ICP备XXXXXXXX号</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="back-to-top-btn fixed bottom-8 right-8 bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg hover:bg-blue-700 transition-custom hover:scale-110 active:scale-95">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('search-input');
+            const searchBtn = document.getElementById('search-btn');
+            const suggestionBox = document.getElementById('suggestion-box');
+            const suggestionList = document.getElementById('suggestion-list');
+            const questionList = document.getElementById('question-list');
+            const answerCard = document.getElementById('answer-card');
+            const answerQuestion = document.getElementById('answer-question');
+            const answerCategory = document.getElementById('answer-category');
+            const answerContent = document.getElementById('answer-content');
+            const resetAnswer = document.getElementById('reset-answer');
+            const loader = document.getElementById('loader');
+            const backToTopBtn = document.getElementById('back-to-top');
+            
+            // 初始化分类标签
+            const categoryContainer = document.querySelector('.flex.flex-wrap.gap-2.mb-6');
+            categories.forEach(category => {
+                if (category.id !== 'all') {
+                    const btn = document.createElement('button');
+                    btn.className = 'category-btn bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full text-sm hover:bg-gray-300 transition-custom hover:scale-105';
+                    btn.dataset.category = category.id;
+                    btn.textContent = category.name;
+                    categoryContainer.appendChild(btn);
+                }
+            });
+
+            // 初始化问题列表
+            renderQuestions(qaData);
+
+            // 分类按钮点击事件
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 显示加载动画
+                    loader.classList.remove('hidden');
+                    questionList.classList.add('hidden');
+                    
+                    // 延迟加载，提升体验
+                    setTimeout(() => {
+                        // 更新按钮样式
+                        document.querySelectorAll('.category-btn').forEach(b => {
+                            b.classList.remove('bg-blue-600', 'text-white');
+                            b.classList.add('bg-gray-200', 'text-gray-700');
+                        });
+                        this.classList.remove('bg-gray-200', 'text-gray-700');
+                        this.classList.add('bg-blue-600', 'text-white');
+
+                        // 筛选问题
+                        const category = this.dataset.category;
+                        let filteredQuestions = qaData;
+                        if (category !== 'all') {
+                            filteredQuestions = qaData.filter(item => item.category === category);
+                        }
+                        renderQuestions(filteredQuestions);
+                        
+                        // 隐藏答案卡片
+                        answerCard.classList.add('hidden');
+                        
+                        // 隐藏加载动画
+                        loader.classList.add('hidden');
+                        questionList.classList.remove('hidden');
+                    }, 300);
+                });
+            });
+
+            // 搜索输入事件（关键词联想）
+            searchInput.addEventListener('input', function() {
+                const keyword = this.value.trim().toLowerCase();
+                if (keyword.length < 1) {
+                    suggestionBox.classList.add('hidden');
+                    return;
+                }
+
+                // 筛选包含关键词的问题
+                const matchedQuestions = qaData.filter(item => 
+                    item.question.toLowerCase().includes(keyword) || 
+                    item.answer.toLowerCase().includes(keyword) ||
+                    item.category.toLowerCase().includes(keyword)
+                );
+
+                // 显示联想结果
+                suggestionList.innerHTML = '';
+                if (matchedQuestions.length > 0) {
+                    matchedQuestions.slice(0, 8).forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = 'p-3 hover:bg-gradient-to-r from-blue-50 to-blue-100 cursor-pointer transition-custom';
+                        li.innerHTML = `
+                            <div class="text-sm text-blue-600 mb-1">${item.category}</div>
+                            <div class="text-gray-800">${highlightKeyword(item.question, keyword)}</div>
+                        `;
+                        li.dataset.id = item.id;
+                        suggestionList.appendChild(li);
+
+                        // 点击联想结果直接显示答案
+                        li.addEventListener('click', function() {
+                            const id = parseInt(this.dataset.id);
+                            const qa = qaData.find(item => item.id === id);
+                            showAnswer(qa);
+                            suggestionBox.classList.add('hidden');
+                            searchInput.value = '';
+                        });
+                    });
+                    suggestionBox.classList.remove('hidden');
+                } else {
+                    suggestionList.innerHTML = '<li class="p-3 text-gray-500 text-center">暂无匹配结果</li>';
+                    suggestionBox.classList.remove('hidden');
+                }
+            });
+
+            // 点击页面其他区域隐藏联想框
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !suggestionBox.contains(e.target)) {
+                    suggestionBox.classList.add('hidden');
+                }
+            });
+
+            // 搜索按钮点击事件
+            searchBtn.addEventListener('click', function() {
+                const keyword = searchInput.value.trim().toLowerCase();
+                if (keyword.length < 1) {
+                    // 友好提示动画
+                    searchInput.classList.add('ring-2', 'ring-red-500');
+                    setTimeout(() => {
+                        searchInput.classList.remove('ring-2', 'ring-red-500');
+                    }, 1000);
+                    return;
+                }
+
+                // 显示加载动画
+                loader.classList.remove('hidden');
+                questionList.classList.add('hidden');
+                
+                // 延迟加载
+                setTimeout(() => {
+                    // 筛选包含关键词的问题
+                    const matchedQuestions = qaData.filter(item => 
+                        item.question.toLowerCase().includes(keyword) || 
+                        item.answer.toLowerCase().includes(keyword) ||
+                        item.category.toLowerCase().includes(keyword)
+                    );
+
+                    // 显示搜索结果
+                    renderQuestions(matchedQuestions);
+                    answerCard.classList.add('hidden');
+                    suggestionBox.classList.add('hidden');
+
+                    // 如果只有一个匹配结果，直接显示答案
+                    if (matchedQuestions.length === 1) {
+                        showAnswer(matchedQuestions[0]);
+                    }
+                    
+                    // 隐藏加载动画
+                    loader.classList.add('hidden');
+                    questionList.classList.remove('hidden');
+                }, 400);
+            });
+
+            // 重置答案按钮点击事件
+            resetAnswer.addEventListener('click', function() {
+                answerCard.classList.add('hidden');
+                
+                // 显示加载动画
+                loader.classList.remove('hidden');
+                questionList.classList.add('hidden');
+                
+                setTimeout(() => {
+                    renderQuestions(qaData);
+                    // 重置分类按钮样式
+                    document.querySelectorAll('.category-btn').forEach(btn => {
+                        btn.classList.remove('bg-blue-600', 'text-white');
+                        btn.classList.add('bg-gray-200', 'text-gray-700');
+                    });
+                    document.querySelector('.category-btn[data-category="all"]').classList.remove('bg-gray-200', 'text-gray-700');
+                    document.querySelector('.category-btn[data-category="all"]').classList.add('bg-blue-600', 'text-white');
+                    
+                    // 隐藏加载动画
+                    loader.classList.add('hidden');
+                    questionList.classList.remove('hidden');
+                }, 300);
+            });
+
+            // 渲染问题列表
+            function renderQuestions(questions) {
+                questionList.innerHTML = '';
+                if (questions.length === 0) {
+                    questionList.innerHTML = `
+                        <div class="text-center py-10 text-gray-500 animate-fade-in">
+                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-search fa-2x text-gray-300"></i>
+                            </div>
+                            <p class="text-lg">暂无匹配的问题</p>
+                            <p class="mt-2 text-sm">请尝试其他关键词或分类</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                questions.forEach((item, index) => {
+                    const questionItem = document.createElement('div');
+                    questionItem.className = 'border border-gray-200 rounded-xl p-5 hover:shadow-lg hover:border-blue-100 transition-transform hover:-translate-y-1 cursor-pointer bg-card-hover animate-fade-in card-border';
+                    questionItem.style.animationDelay = `${index * 0.05}s`;
+                    questionItem.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-semibold text-gray-800 hover:text-blue-600 transition-custom">${item.question}</h4>
+                            <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs font-medium">${item.category}</span>
+                        </div>
+                        <div class="mt-2 text-gray-500 text-sm line-clamp-2">
+                            ${item.answer}
+                        </div>
+                        <div class="mt-3 text-right">
+                            <button class="text-blue-600 hover:text-blue-800 text-sm flex items-center justify-end transition-custom hover:scale-105" data-id="${item.id}">
+                                查看详情 <i class="fa fa-angle-right ml-1"></i>
+                            </button>
+                        </div>
+                    `;
+                    questionList.appendChild(questionItem);
+
+                    // 点击问题项显示答案
+                    questionItem.addEventListener('click', function() {
+                        const id = parseInt(this.querySelector('button').dataset.id);
+                        const qa = qaData.find(item => item.id === id);
+                        showAnswer(qa);
+                    });
+                });
+            }
+
+            // 显示答案（无需滚动，答案区域已在列表上方）
+            function showAnswer(qa) {
+                answerQuestion.textContent = qa.question;
+                answerCategory.textContent = qa.category;
+                answerContent.textContent = qa.answer;
+                
+                // 显示答案卡片并添加动画
+                answerCard.classList.remove('hidden');
+                answerCard.classList.add('animate-slide-up');
+                
+                // 重置动画
+                setTimeout(() => {
+                    answerCard.classList.remove('animate-slide-up');
+                }, 400);
+            }
+
+            // 关键词高亮
+            function highlightKeyword(text, keyword) {
+                if (!keyword) return text;
+                const regex = new RegExp(`(${keyword})`, 'gi');
+                return text.replace(regex, '<span class="bg-yellow-100 text-yellow-800 font-medium">$1</span>');
+            }
+
+            // 键盘回车搜索
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchBtn.click();
+                }
+            });
+
+            // 返回顶部按钮逻辑
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('show');
+                } else {
+                    backToTopBtn.classList.remove('show');
+                }
+            });
+
+            backToTopBtn.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+
+            // 平滑滚动到锚点
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
